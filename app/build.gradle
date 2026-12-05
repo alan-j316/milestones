@@ -66,6 +66,9 @@ dependencies {
     implementation libs.room.ktx
     ksp libs.room.compiler
 
+    // BCrypt
+    implementation libs.bcrypt
+
     // Unit Tests
     testImplementation libs.junit
 
