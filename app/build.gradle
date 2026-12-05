@@ -64,7 +64,11 @@ dependencies {
     // Room
     implementation libs.room
     implementation libs.room.ktx
+    testImplementation libs.junit.jupiter
     ksp libs.room.compiler
+
+    implementation platform(libs.kotlinx.coroutines.bom)
+    implementation libs.kotlinx.coroutines.android
 
     // BCrypt
     implementation libs.bcrypt
@@ -75,4 +79,7 @@ dependencies {
     // Android Tests
     androidTestImplementation libs.espresso.core
     androidTestImplementation libs.ext.junit
+    androidTestImplementation libs.runner
+    androidTestImplementation platform(libs.kotlinx.coroutines.bom)
+    androidTestImplementation libs.kotlinx.coroutines.test
 }
