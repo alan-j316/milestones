@@ -32,7 +32,9 @@ val appModule = module {
             androidContext(),
             klass = MilestonesDatabase::class.java,
             name = "milestones.db",
-        ).build()
+        )
+            .addMigrations(MilestonesDatabase.MIGRATION_1_2)
+            .build()
     }
 
     single<UserDao> { get<MilestonesDatabase>().userDao }
