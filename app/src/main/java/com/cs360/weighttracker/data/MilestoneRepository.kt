@@ -17,7 +17,9 @@ import com.cs360.weighttracker.domain.toUser
 import com.cs360.weighttracker.presentation.utils.LogCategory
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import org.mindrot.jbcrypt.BCrypt
 
 
 class MilestoneRepository(
@@ -38,18 +40,16 @@ class MilestoneRepository(
      * @return LoginStatus indicating whether the login was successful or not.
      */
     override suspend fun loginUser(username: String, password: String): LoginStatus {
-        val hashedPassword = PasswordHasher.hash(password)
-        val user = UserEntity(username, hashedPassword)
         try {
             // Try to validate the user to know if they exist in the database.
-            var loggedInUser = userDao.validateUser(username, hashedPassword)
-            if (loggedInUser != null) {
+            var loggedInUser = userDao.getUser(username)
+            if (loggedInUser != null && BCrypt.checkpw(password, loggedInUser.passwordHash)) {
                 // Store the user's current session
                 sharedPref.currentUserId = loggedInUser.id
                 return LoginStatus.SUCCESS
             } else {
                 // Try to check whether the user exists but has an incorrect password
-                loggedInUser = userDao.getUser(user.userName)
+                loggedInUser = userDao.getUser(username)
                 return if (loggedInUser != null) {
                     // User exists but password is incorrect
                     LoginStatus.PASSWORD_ERROR
@@ -152,12 +152,12 @@ class MilestoneRepository(
             // Get the user logged-in user's id
             val currentUserId = sharedPref.currentUserId
             if (currentUserId < 0)  // There is no current user
-                return flow { }
+                return flowOf(null)
             return userDao.getUserLatest(currentUserId).map { it?.toUser() }
         } catch (e: Exception) {
             Log.e(LogCategory.REPOSITORY, "There was an getting the user!\n" + e.message)
         }
-        return flow { }
+        return flowOf(null)
     }
 
 
@@ -181,9 +181,9 @@ class MilestoneRepository(
             val dailyWeight = DailyWeightEntity(weight, System.currentTimeMillis(), currentUserId)
             return dailyWeightDao.upsert(dailyWeight) >= 0
         } catch (e: Exception) {
-            Log.e(LogCategory.REPOSITORY, "There was error logging the user weight!\n" + e.message)
+            return false
+            // Log.e(LogCategory.REPOSITORY, "There was error logging the user weight!\n" + e.message)
         }
-        return false
     }
 
 

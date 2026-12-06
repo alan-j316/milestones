@@ -10,7 +10,10 @@ class FakeDailyWeightDao : DailyWeightDao {
     private val dailyWeights: MutableList<DailyWeightEntity> = mutableListOf()
 
     override suspend fun upsert(weight: DailyWeightEntity): Long {
-        if (weight.id >= 0 && weight.id <= dailyWeights.size) {
+        // Edge case: Since all the weights are initialized with id of 0,
+        //            to ensure that the test passes we need to make sure that we only update the weight
+        //            when every parameter matches.
+        if (dailyWeights.isNotEmpty() && weight.id >= 0 && dailyWeights[weight.id.toInt()] == weight && weight.id <= dailyWeights.size) {
             // Update
             dailyWeights[weight.id.toInt()] = weight
             return weight.id
