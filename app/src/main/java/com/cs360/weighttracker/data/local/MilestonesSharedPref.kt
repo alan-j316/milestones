@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 
 
-class MilestonesSharedPref(ctx: Context) {
+class MilestonesSharedPref(ctx: Context) : IMilestonesSharedPref {
 
     ///-----------------------
     ///   INTERNAL CONSTANTS
@@ -25,7 +25,7 @@ class MilestonesSharedPref(ctx: Context) {
     ///       MEMBERS
     ///-----------------------
 
-    private val sharedPreferences: SharedPreferences by lazy {
+    override val sharedPreferences: SharedPreferences by lazy {
         ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
     }
 
@@ -38,7 +38,7 @@ class MilestonesSharedPref(ctx: Context) {
     /**
      * @brief A boolean flag indicating whether the user has SMS option turned ON or OFF
      */
-    fun getSMSSetting(): Flow<Boolean> = callbackFlow {
+    override fun getSMSSetting(): Flow<Boolean> = callbackFlow {
         // Send an initial value
         trySend(sharedPreferences.getBoolean(SMS_SETTING_KEY, false))
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { preferences, key ->
@@ -57,7 +57,7 @@ class MilestonesSharedPref(ctx: Context) {
     /**
      * Update the SMS setting for the user.
      */
-    fun setSMSSetting(status: Boolean) {
+    override fun setSMSSetting(status: Boolean) {
         sharedPreferences.edit {
             putBoolean(SMS_SETTING_KEY, status)
         }
@@ -68,7 +68,7 @@ class MilestonesSharedPref(ctx: Context) {
      * Get/Set the current logged-in user's id.
      * @remarks Reads are writes and directly propagated to the shared preference.
      */
-    var currentUserId: Long
+    override var currentUserId: Long
         get() = sharedPreferences.getLong(CURRENT_SESSION_USER_ID, -1)
         set(id) {
             sharedPreferences.edit {
@@ -80,7 +80,7 @@ class MilestonesSharedPref(ctx: Context) {
     /**
      * Delete the current user id from the shared preference.
      */
-    fun deleteCurrentUserId() {
+    override fun deleteCurrentUserId() {
         sharedPreferences.edit {
             remove(CURRENT_SESSION_USER_ID)
         }
@@ -90,7 +90,7 @@ class MilestonesSharedPref(ctx: Context) {
     /**
      * Delete the current user's SMS setting.
      */
-    fun deleteSMSSetting() {
+    override fun deleteSMSSetting() {
         sharedPreferences.edit {
             remove(SMS_SETTING_KEY)
         }

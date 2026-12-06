@@ -1,6 +1,7 @@
 package com.cs360.weighttracker.data
 
 import android.util.Log
+import com.cs360.weighttracker.data.local.IMilestonesSharedPref
 import com.cs360.weighttracker.data.local.MilestonesDatabase
 import com.cs360.weighttracker.data.local.MilestonesSharedPref
 import com.cs360.weighttracker.data.local.models.DailyWeightEntity
@@ -21,7 +22,7 @@ import kotlinx.coroutines.flow.map
 
 class MilestoneRepository(
     private val database: MilestonesDatabase,
-    private val sharedPref: MilestonesSharedPref
+    private val sharedPref: IMilestonesSharedPref
 ) : IMilestoneRepository {
 
     ///------------------------

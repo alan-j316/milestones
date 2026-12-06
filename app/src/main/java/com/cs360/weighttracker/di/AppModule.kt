@@ -2,6 +2,7 @@ package com.cs360.weighttracker.di
 
 import androidx.room.Room
 import com.cs360.weighttracker.data.MilestoneRepository
+import com.cs360.weighttracker.data.local.IMilestonesSharedPref
 import com.cs360.weighttracker.data.local.MilestonesDatabase
 import com.cs360.weighttracker.data.local.MilestonesSharedPref
 import com.cs360.weighttracker.domain.IMilestoneRepository
@@ -20,7 +21,7 @@ import org.koin.plugin.module.dsl.viewModel
 val appModule = module {
 
     // Data Modules
-    single<MilestonesSharedPref> {
+    single<IMilestonesSharedPref> {
         MilestonesSharedPref(androidContext())
     }
 
