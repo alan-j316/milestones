@@ -1,23 +1,18 @@
-package com.cs360.weighttracker.dao
+package com.cs360.weighttracker.data.local.dao
 
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cs360.weighttracker.data.local.MilestonesDatabase
-import com.cs360.weighttracker.data.local.dao.UserDao
 import com.cs360.weighttracker.data.local.models.UserEntity
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.test.runTest
 import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
+import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-
 
 @RunWith(AndroidJUnit4::class)
 class UserDaoTest {
@@ -44,7 +39,7 @@ class UserDaoTest {
         val id = userDao.insert(user)
         // Assert that the id is greater than -1
         // which implies that a user has been inserted.
-        assertTrue(id > -1)
+        Assert.assertTrue(id > -1)
     }
 
 
@@ -56,7 +51,7 @@ class UserDaoTest {
         // Since ID is the primary key we need to insert it to create a duplicate user
         val dupUser = user.copy(id = userId)
         val dupId = userDao.insert(dupUser)
-        assertEquals(-1, dupId)
+        Assert.assertEquals(-1, dupId)
     }
 
 
@@ -68,9 +63,9 @@ class UserDaoTest {
         userDao.update(updatedUser);
 
         val retrievedUser = userDao.getUser(id)
-        assertNotNull(retrievedUser)
-        assertEquals(100.0f, retrievedUser?.goalWeight)
-        assertEquals(90.0f, retrievedUser?.currentWeight)
+        Assert.assertNotNull(retrievedUser)
+        Assert.assertEquals(100.0f, retrievedUser?.goalWeight)
+        Assert.assertEquals(90.0f, retrievedUser?.currentWeight)
     }
 
     @Test
@@ -79,16 +74,16 @@ class UserDaoTest {
         val id = userDao.insert(user)
 
         val retrievedUser = userDao.getUser(id)
-        assertNotNull(retrievedUser)
-        assertEquals("username", retrievedUser?.userName)
-        assertEquals("hash", retrievedUser?.passwordHash)
+        Assert.assertNotNull(retrievedUser)
+        Assert.assertEquals("username", retrievedUser?.userName)
+        Assert.assertEquals("hash", retrievedUser?.passwordHash)
     }
 
 
     @Test
     fun getUserById_returnsNullIfUserDoesNotExist() = runTest {
         val retrievedUser = userDao.getUser(316)
-        assertNull(retrievedUser)
+        Assert.assertNull(retrievedUser)
     }
 
     @Test
@@ -98,16 +93,16 @@ class UserDaoTest {
         userDao.insert(user)
 
         val retrievedUser = userDao.getUser(username)
-        assertNotNull(retrievedUser)
-        assertEquals("username", retrievedUser?.userName)
-        assertEquals("hash", retrievedUser?.passwordHash)
+        Assert.assertNotNull(retrievedUser)
+        Assert.assertEquals("username", retrievedUser?.userName)
+        Assert.assertEquals("hash", retrievedUser?.passwordHash)
     }
 
 
     @Test
     fun getUserByUsername_returnsNullIfUserDoesNotExist() = runTest {
         val retrievedUser = userDao.getUser("this-user-doesnot-exist")
-        assertNull(retrievedUser)
+        Assert.assertNull(retrievedUser)
     }
 
     @Test
@@ -116,15 +111,15 @@ class UserDaoTest {
         val id = userDao.insert(user)
         // Get the initial user
         val firstUserRetrieval = userDao.getUserLatest(id).firstOrNull()
-        assertNotNull(firstUserRetrieval)
+        Assert.assertNotNull(firstUserRetrieval)
         // Update the user
         val updatedUser = user.copy(id = id, goalWeight = 100.0f, currentWeight = 90.0f)
         userDao.update(updatedUser);
         // Collect the updated user ensuring that there is user in the flow.
         val latestUserRetrieval = userDao.getUserLatest(id).firstOrNull()
-        assertNotNull(latestUserRetrieval)
-        assertEquals(100.0f, latestUserRetrieval?.goalWeight)
-        assertEquals(90.0f, latestUserRetrieval?.currentWeight)
+        Assert.assertNotNull(latestUserRetrieval)
+        Assert.assertEquals(100.0f, latestUserRetrieval?.goalWeight)
+        Assert.assertEquals(90.0f, latestUserRetrieval?.currentWeight)
     }
 
     @Test
@@ -135,9 +130,9 @@ class UserDaoTest {
         userDao.insert(user)
 
         val validatedUser = userDao.validateUser(username, password)
-        assertNotNull(validatedUser)
-        assertEquals(username, validatedUser?.userName)
-        assertEquals(password, validatedUser?.passwordHash)
+        Assert.assertNotNull(validatedUser)
+        Assert.assertEquals(username, validatedUser?.userName)
+        Assert.assertEquals(password, validatedUser?.passwordHash)
     }
 
 
@@ -149,7 +144,7 @@ class UserDaoTest {
         userDao.insert(user)
 
         val validatedUser = userDao.validateUser(username, password + "wrong")
-        assertNull(validatedUser)
+        Assert.assertNull(validatedUser)
     }
 
     @Test
@@ -160,7 +155,7 @@ class UserDaoTest {
         userDao.insert(user)
 
         val validatedUser = userDao.validateUser("wrong$username", password)
-        assertNull(validatedUser)
+        Assert.assertNull(validatedUser)
     }
 
     @Test
@@ -171,13 +166,13 @@ class UserDaoTest {
         userDao.insert(UserEntity(username, password))
         // Get the user to ensure that they exist
         val user = userDao.getUser(username)
-        assertNotNull(user)
+        Assert.assertNotNull(user)
 
         // Delete the user
         userDao.delete(user!!)
         // Assert that the user is deleted
         val userAfterDelete = userDao.getUser(username)
-        assertNull(userAfterDelete)
+        Assert.assertNull(userAfterDelete)
     }
 
 }
