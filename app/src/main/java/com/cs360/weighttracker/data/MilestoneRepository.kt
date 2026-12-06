@@ -2,8 +2,8 @@ package com.cs360.weighttracker.data
 
 import android.util.Log
 import com.cs360.weighttracker.data.local.IMilestonesSharedPref
-import com.cs360.weighttracker.data.local.MilestonesDatabase
-import com.cs360.weighttracker.data.local.MilestonesSharedPref
+import com.cs360.weighttracker.data.local.dao.DailyWeightDao
+import com.cs360.weighttracker.data.local.dao.UserDao
 import com.cs360.weighttracker.data.local.models.DailyWeightEntity
 import com.cs360.weighttracker.data.local.models.UserEntity
 import com.cs360.weighttracker.data.utils.PasswordHasher
@@ -21,7 +21,8 @@ import kotlinx.coroutines.flow.map
 
 
 class MilestoneRepository(
-    private val database: MilestonesDatabase,
+    private val userDao: UserDao,
+    private val dailyWeightDao: DailyWeightDao,
     private val sharedPref: IMilestonesSharedPref
 ) : IMilestoneRepository {
 
@@ -41,14 +42,14 @@ class MilestoneRepository(
         val user = UserEntity(username, hashedPassword)
         try {
             // Try to validate the user to know if they exist in the database.
-            var loggedInUser = database.userDao.validateUser(username, hashedPassword)
+            var loggedInUser = userDao.validateUser(username, hashedPassword)
             if (loggedInUser != null) {
                 // Store the user's current session
                 sharedPref.currentUserId = loggedInUser.id
                 return LoginStatus.SUCCESS
             } else {
                 // Try to check whether the user exists but has an incorrect password
-                loggedInUser = database.userDao.getUser(user.userName)
+                loggedInUser = userDao.getUser(user.userName)
                 return if (loggedInUser != null) {
                     // User exists but password is incorrect
                     LoginStatus.PASSWORD_ERROR
@@ -75,13 +76,13 @@ class MilestoneRepository(
         val hashedPassword = PasswordHasher.hash(password)
         try {
             // Check whether the user exists in the database.
-            val existingUser = database.userDao.getUser(username)
+            val existingUser = userDao.getUser(username)
             if (existingUser != null) {
                 return RegisterStatus.USER_EXISTS
             }
             // Register the user and save the user session to shared pref
             val newUser = UserEntity(username, hashedPassword)
-            val userId = database.userDao.insert(newUser)
+            val userId = userDao.insert(newUser)
 
             // If the insert was a success login in the user
             if (userId >= 0) {
@@ -128,13 +129,13 @@ class MilestoneRepository(
             val currentUserId = sharedPref.currentUserId
             check(currentUserId >= 0) { "User not logged in!" }
 
-            val user = database.userDao.getUser(currentUserId)
+            val user = userDao.getUser(currentUserId)
 
             // Retrieve the user object from database
             checkNotNull(user) { "User not found!" }
 
             // Update the user if user is logged in.
-            return database.userDao.update(user.copy(fullName = fullName)) > 0
+            return userDao.update(user.copy(fullName = fullName)) > 0
         } catch (e: Exception) {
             Log.e(LogCategory.REPOSITORY, "There was an updating the user!\n" + e.message)
         }
@@ -152,7 +153,7 @@ class MilestoneRepository(
             val currentUserId = sharedPref.currentUserId
             if (currentUserId < 0)  // There is no current user
                 return flow { }
-            return database.userDao.getUserLatest(currentUserId).map { it?.toUser() }
+            return userDao.getUserLatest(currentUserId).map { it?.toUser() }
         } catch (e: Exception) {
             Log.e(LogCategory.REPOSITORY, "There was an getting the user!\n" + e.message)
         }
@@ -178,7 +179,7 @@ class MilestoneRepository(
 
             // Create a daily weight object
             val dailyWeight = DailyWeightEntity(weight, System.currentTimeMillis(), currentUserId)
-            return database.dailyWeightDao.upsert(dailyWeight) >= 0
+            return dailyWeightDao.upsert(dailyWeight) >= 0
         } catch (e: Exception) {
             Log.e(LogCategory.REPOSITORY, "There was error logging the user weight!\n" + e.message)
         }
@@ -194,7 +195,7 @@ class MilestoneRepository(
      */
     override suspend fun deleteDailyWeight(id: Long): Boolean {
         try {
-            return database.dailyWeightDao.delete(id) > 0
+            return dailyWeightDao.delete(id) > 0
         } catch (e: Exception) {
             Log.e(LogCategory.REPOSITORY, "There was error logging the user weight!\n" + e.message)
         }
@@ -216,10 +217,10 @@ class MilestoneRepository(
             val currentUserId = sharedPref.currentUserId
             if (currentUserId < 0)  // There is no current user
                 return false
-            val user = database.userDao.getUser(currentUserId)
+            val user = userDao.getUser(currentUserId)
             checkNotNull(user) { "User not logged in!" }
 
-            return database.userDao.update(
+            return userDao.update(
                 user.copy(
                     currentWeight = currentWeight,
                     goalWeight = goalWeight
@@ -242,10 +243,10 @@ class MilestoneRepository(
             val currentUserId = sharedPref.currentUserId
             if (currentUserId < 0)  // There is no current user
                 return false
-            val user = database.userDao.getUser(currentUserId)
+            val user = userDao.getUser(currentUserId)
             checkNotNull(user) { "User not logged in!" }
 
-            return database.userDao.update(
+            return userDao.update(
                 user.copy(
                     fullName = fullName,
                     currentWeight = currentWeight,
@@ -271,7 +272,7 @@ class MilestoneRepository(
                 val currentUserId = sharedPref.currentUserId
                 if (currentUserId < 0)  // There is no current user
                     return flow { listOf<DailyWeightEntity>() }
-                return database.dailyWeightDao.getAllUserWeights(currentUserId)
+                return dailyWeightDao.getAllUserWeights(currentUserId)
                     .map { weightEntities -> weightEntities.map { weightEntity -> weightEntity.toDailyWeight() } }
             } catch (e: Exception) {
                 Log.e(
@@ -291,7 +292,7 @@ class MilestoneRepository(
      */
     override suspend fun userHasGoalSet(userId: Long): Boolean {
         try {
-            val user = database.userDao.getUser(userId)
+            val user = userDao.getUser(userId)
             return if (user == null) false else user.goalWeight > 0.0f
         } catch (e: Exception) {
             Log.e(
@@ -314,7 +315,7 @@ class MilestoneRepository(
             val currentUserId = sharedPref.currentUserId
             if (currentUserId < 0)  // There is no current user
                 return flow { }
-            return database.dailyWeightDao.getLatestUserWeight(currentUserId)
+            return dailyWeightDao.getLatestUserWeight(currentUserId)
                 .map { it?.toDailyWeight() }
         } catch (e: Exception) {
             Log.e(
@@ -340,8 +341,8 @@ class MilestoneRepository(
             val currentUserId = sharedPref.currentUserId
             if (currentUserId < 0)  // There is no current user
                 return false
-            val currentUser = database.userDao.getUser(currentUserId) ?: return false
-            return database.userDao.update(currentUser.copy(phoneNumber = phoneNumber)) > 0
+            val currentUser = userDao.getUser(currentUserId) ?: return false
+            return userDao.update(currentUser.copy(phoneNumber = phoneNumber)) > 0
         } catch (e: Exception) {
             Log.e(
                 LogCategory.REPOSITORY,

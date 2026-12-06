@@ -5,6 +5,8 @@ import com.cs360.weighttracker.data.MilestoneRepository
 import com.cs360.weighttracker.data.local.IMilestonesSharedPref
 import com.cs360.weighttracker.data.local.MilestonesDatabase
 import com.cs360.weighttracker.data.local.MilestonesSharedPref
+import com.cs360.weighttracker.data.local.dao.DailyWeightDao
+import com.cs360.weighttracker.data.local.dao.UserDao
 import com.cs360.weighttracker.domain.IMilestoneRepository
 import com.cs360.weighttracker.presentation.goals.GoalsViewModel
 import com.cs360.weighttracker.presentation.home.HomeViewModel
@@ -32,6 +34,9 @@ val appModule = module {
             name = "milestones.db",
         ).build()
     }
+
+    single<UserDao> { get<MilestonesDatabase>().userDao }
+    single<DailyWeightDao> { get<MilestonesDatabase>().dailyWeightDao }
 
     single<MilestoneRepository>() bind IMilestoneRepository::class
 

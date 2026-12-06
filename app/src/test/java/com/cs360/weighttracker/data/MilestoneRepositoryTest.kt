@@ -1,9 +1,17 @@
 package com.cs360.weighttracker.data
 
-import org.junit.Assert.*
+import com.cs360.weighttracker.data.local.IMilestonesSharedPref
+import com.cs360.weighttracker.data.local.dao.DailyWeightDao
+import com.cs360.weighttracker.data.local.dao.UserDao
 import org.junit.Test
 
 class MilestoneRepositoryTest {
+
+    private lateinit var userDao: UserDao
+    private lateinit var dailyWeightDao: DailyWeightDao
+    private lateinit var sharedPrefs: IMilestonesSharedPref
+
+
     @Test
     fun loginUser() {
     }
