@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cs360.weighttracker.data.local.MilestonesDatabase
 import com.cs360.weighttracker.data.local.dao.UserDao
 import com.cs360.weighttracker.data.local.models.UserEntity
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -110,8 +111,20 @@ class UserDaoTest {
     }
 
     @Test
-    fun getUserLatest() {
-        // TODO: Flow
+    fun getUserLatest_returnsTheLatestUserData() = runTest {
+        val user = UserEntity("username", "hash")
+        val id = userDao.insert(user)
+        // Get the initial user
+        val firstUserRetrieval = userDao.getUserLatest(id).firstOrNull()
+        assertNotNull(firstUserRetrieval)
+        // Update the user
+        val updatedUser = user.copy(id = id, goalWeight = 100.0f, currentWeight = 90.0f)
+        userDao.update(updatedUser);
+        // Collect the updated user ensuring that there is user in the flow.
+        val latestUserRetrieval = userDao.getUserLatest(id).firstOrNull()
+        assertNotNull(latestUserRetrieval)
+        assertEquals(100.0f, latestUserRetrieval?.goalWeight)
+        assertEquals(90.0f, latestUserRetrieval?.currentWeight)
     }
 
     @Test
