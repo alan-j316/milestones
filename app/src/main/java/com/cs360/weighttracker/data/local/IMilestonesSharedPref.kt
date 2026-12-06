@@ -4,7 +4,6 @@ import android.content.SharedPreferences
 import kotlinx.coroutines.flow.Flow
 
 interface IMilestonesSharedPref {
-    val sharedPreferences: SharedPreferences
 
     /**
      * Get/Set the current logged-in user's id.

@@ -25,7 +25,7 @@ class MilestonesSharedPref(ctx: Context) : IMilestonesSharedPref {
     ///       MEMBERS
     ///-----------------------
 
-    override val sharedPreferences: SharedPreferences by lazy {
+    val sharedPreferences: SharedPreferences by lazy {
         ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
     }
 
